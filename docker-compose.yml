@@ -1,19 +1,30 @@
 services:
-  service1:
-    build: ./service1
+  nginx:
+    image: microservices-stack_nginx:latest
     ports:
-      - "5000:5000"
+      - "80:80"
     depends_on:
+      - service1
       - service2
+    networks:
+      - app-network
+    deploy:
+      replicas: 1
+
+  service1:
+    image: microservices-stack_service1:latest
+    deploy:
+      replicas: 1
     networks:
       - app-network
 
   service2:
-    build: ./service2
-    ports:
-      - "5001:5001"
+    image: microservices-stack_service2:latest
+    deploy:
+      replicas: 1
     networks:
       - app-network
 
 networks:
   app-network:
+    driver: overlay
